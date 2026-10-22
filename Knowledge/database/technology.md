@@ -91,7 +91,6 @@ Recommended practices include:
 
 - Use meaningful table names.
 - Use descriptive column names.
-- Prefer singular table names unless the project standard differs.
 - Keep schemas simple and consistent.
 
 Example:

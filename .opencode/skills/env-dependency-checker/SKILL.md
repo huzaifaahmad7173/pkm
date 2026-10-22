@@ -32,6 +32,8 @@ python3 -c "import importlib.metadata as m; print(m.version('pyyaml'))"
 - PASS if the printed version is `>= 6.0`.
 - FAIL if the command errors (not installed) or the version is below `6.0`.
 
+
+
 ### Node Packages
 
 `@opencode-ai/plugin` must be installed:
@@ -39,6 +41,7 @@ python3 -c "import importlib.metadata as m; print(m.version('pyyaml'))"
 ```
 test -f .opencode/node_modules/@opencode-ai/plugin/package.json && echo PASS || echo FAIL
 ```
+
 
 ### System Tools
 
