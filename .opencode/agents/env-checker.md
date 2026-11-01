@@ -10,7 +10,7 @@ permission:
   task: deny
   lsp: deny
   skill: allow
-  question: allow
+  question: deny
   todowrite: deny
   webfetch: deny
   websearch: deny
@@ -20,6 +20,9 @@ permission:
     "*": deny
     "python3 -c *": allow
     "test -f *": allow
+    "echo *": allow
+    "test -f * && echo *": allow
+    "test -f * && echo PASS || echo FAIL": allow
     "python3 --version": allow
     "git --version": allow
     "node --version": allow
