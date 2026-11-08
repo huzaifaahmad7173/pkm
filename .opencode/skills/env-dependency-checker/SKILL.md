@@ -1,6 +1,6 @@
 ---
 name: env-dependency-checker
-description: Checks that all project dependencies are installed and system tools are available. 
+description: Checks that all project dependencies are installed and system tools are available. Use after cloning, before starting a work session, or when dependencies seem broken.
 ---
 
 # Environment Dependency Checker
@@ -26,7 +26,7 @@ Run each command below and record PASS or FAIL. Do not modify the environment �
 `pyyaml` must be installed and version `>= 6.0`:
 
 ```
-python3 -c "import importlib.metadata as m; print(m.version('pyyaml'))"
+python3 .opencode/skills/env-dependency-checker/scripts/pymal_version.py
 ```
 
 - PASS if the printed version is `>= 6.0`.
@@ -37,8 +37,11 @@ python3 -c "import importlib.metadata as m; print(m.version('pyyaml'))"
 `@opencode-ai/plugin` must be installed:
 
 ```
-test -f .opencode/node_modules/@opencode-ai/plugin/package.json && echo PASS || echo FAIL
+test -f .opencode/node_modules/@opencode-ai/plugin/package.json
 ```
+
+- PASS if the command exits `0`.
+- FAIL if the command exits non-zero (file missing).
 
 ### System Tools
 
@@ -53,7 +56,7 @@ node --version
 
 ### Environment Variables
 
-None required.
+None required for this project. The env-var troubleshooting note is generic reference only.
 
 ### Reporting
 
@@ -65,15 +68,15 @@ On any FAIL, suggest the appropriate fix command. See [`references/troubleshooti
 === Environment Dependency Check ===
 
 Python Packages
-  PASS  pyyaml 6.0.1
+  PASS  pyyaml <version>
 
 Node Packages
   PASS  @opencode-ai/plugin
 
 System Tools
-  PASS  python3 — Python 3.11.4
-  PASS  git — git version 2.42.0
-  PASS  node — v20.10.0
+  PASS  python3 — Python <version>
+  PASS  git — git version <version>
+  PASS  node — <version>
 
 Environment Variables
   (none required)

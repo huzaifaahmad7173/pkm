@@ -4,7 +4,7 @@ mode: subagent
 permission:
   read:
     "*": deny
-    "*Knowledge/**": allow
+    "Knowledge/**": allow
     "*knowledgebase.json": allow
     "*.env": deny
     "*.env.*": deny
@@ -43,7 +43,7 @@ technical correctness, or editorial quality, and you never write or edit.
 - Default: resolve every `documents` entry in `knowledgebase.json` as `Knowledge/<entry>`
   (the entries are relative to `Knowledge/`, not the repository root), plus any extra `.md`
   files found with Glob under `Knowledge/`.
-- Exclude `AGENTS.md`, anything under `.opencode/`, and `Templates/`.
+- Exclude `AGENTS.md`.
 - If the invoker names a domain or set of files, scan only those.
 
 ## What counts as a duplicate/overlap

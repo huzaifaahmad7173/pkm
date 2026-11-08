@@ -1,4 +1,5 @@
 
+import fnmatch
 import re
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ def load_schema() -> dict:
         "required_fields": raw.get("required_fields", []),
         "optional_fields": raw.get("optional_fields", []),
         "allowed_status": raw["fields"]["status"]["allowed_values"],
+        "scope": raw.get("scope", {}),
     }
 
 
@@ -61,7 +63,10 @@ def _quote_colons(text: str) -> str:
         match = re.match(r"^(\w[\w\s]*):\s+(.*)", line)
         if match and ":" in match.group(2):
             key, value = match.group(1), match.group(2)
-            result.append(f'{key}: "{value}"')
+            if value[:1] in ("'", '"'):
+                result.append(line)
+            else:
+                result.append(f'{key}: "{value}"')
         else:
             result.append(line)
     return "\n".join(result)
@@ -77,8 +82,24 @@ def validate_file(filepath: Path, schema: dict) -> tuple[bool, list[str]]:
             "  1. [MISSING] No frontmatter block found",
         ]
 
-    docs = list(yaml.safe_load_all(_quote_colons(raw_frontmatter)))
+    try:
+        docs = list(yaml.safe_load_all(raw_frontmatter))
+    except yaml.YAMLError:
+        try:
+            docs = list(yaml.safe_load_all(_quote_colons(raw_frontmatter)))
+        except yaml.YAMLError as exc:
+            reason = str(exc).splitlines()[0] if str(exc) else "invalid YAML"
+            return False, [
+                f"INVALID — {relative}",
+                f"  1. [INVALID YAML] {reason}",
+            ]
+
     frontmatter = docs[0] if docs else {}
+    if not isinstance(frontmatter, dict):
+        return False, [
+            f"INVALID — {relative}",
+            "  1. [INVALID YAML] frontmatter must be a mapping",
+        ]
 
     required = schema["required_fields"]
     optional = schema["optional_fields"]
@@ -93,7 +114,7 @@ def validate_file(filepath: Path, schema: dict) -> tuple[bool, list[str]]:
 
     for field in frontmatter:
         if field not in allowed_fields:
-            errors.append(f"[UNEXPECTED] Field `{field}` is not allowed")
+            errors.append(f"[UNEXPECTED] Field `{field}` is not in the allowed schema")
 
     title = frontmatter.get("title")
     if title is not None:
@@ -131,10 +152,17 @@ def validate_file(filepath: Path, schema: dict) -> tuple[bool, list[str]]:
             errors.append("[INVALID VALUE] `related` must be a list")
         else:
             for item in related:
-                if "/" in item or ".." in item or item.startswith("."):
+                if (
+                    not isinstance(item, str)
+                    or not item.endswith(".md")
+                    or "/" in item
+                    or "\\" in item
+                    or ".." in item
+                    or item.startswith(".")
+                ):
                     errors.append(
                         f"[INVALID VALUE] related item `{item}` "
-                        "must be a bare filename"
+                        "must be a bare .md filename"
                     )
 
     if errors:
@@ -145,19 +173,29 @@ def validate_file(filepath: Path, schema: dict) -> tuple[bool, list[str]]:
 
     return True, [
         f"VALID — {relative}",
-        "  All fields conform to schema."
+        "  All required fields present. No unexpected fields. Values conform to schema."
     ]
 
 
 def main() -> None:
     schema = load_schema()
+    scope = schema["scope"]
+    directories = scope.get("directories", ["Knowledge/"])
+    file_pattern = scope.get("file_pattern", "*.md")
+    exclude = scope.get("exclude", [])
 
-    files = [
-        f for f in REPO_ROOT.rglob("*.md")
-        if f.name != "AGENTS.md"
-        and ".opencode" not in f.parts
-        and "Templates" not in f.parts
-    ]
+    files = []
+    for directory in directories:
+        root = REPO_ROOT / directory
+        for filepath in root.rglob(file_pattern):
+            relative = filepath.relative_to(REPO_ROOT).as_posix()
+            if filepath.name == "AGENTS.md":
+                continue
+            if any(fnmatch.fnmatch(relative, pattern) for pattern in exclude):
+                continue
+            files.append(filepath)
+
+    files = sorted(set(files))
 
     all_valid = True
 

@@ -14,11 +14,18 @@ permission:
   task: deny
   todowrite: deny
   external_directory: deny
+  webfetch: deny
+  websearch: deny
+  list: deny
+  lsp: deny
+  doom_loop: deny
   bash:
    "*": deny
    "git status --short --untracked-files=all": allow
    "git diff --staged": allow
+   "git diff --staged --stat": allow
    "git diff HEAD": allow
+   "python3 .opencode/skills/git-commit-assistant/scripts/review_branch.py *": allow
   skill:
     "*": deny
     "git-commit-assistant": allow
@@ -46,7 +53,7 @@ Determine the diff scope from the user's request:
 
 - **Staged** — `git diff --staged`
 - **Working tree** — `git diff HEAD` (staged + unstaged vs HEAD)
-- **Branch** — `git diff <base>...HEAD`. **If the user does not specify the base branch, ask them** (main, master, develop, etc.). Never guess the base.
+- **Branch** — `python3 .opencode/skills/git-commit-assistant/scripts/review_branch.py <base>` (add `--stat` for the stat view). **If the user does not specify the base branch, ask them** (main, master, develop, etc.). Never guess the base.
 - **Default** — if no scope is given: staged if the index is non-empty (`git diff --staged --stat` shows changes), otherwise working tree.
 - **Untracked files** — `git diff` never includes untracked files. Always check `git status --short --untracked-files=all`, read every `??` entry in full, and include it in the change set. If only untracked files exist, report that; never report "no changes."
 - **Scope disclosure** — state the exact reviewed scope and any excluded files in the report. When the index is non-empty, the default staged scope omits unstaged tracked files; disclose that.
@@ -55,7 +62,7 @@ For very large diffs, read every hunk but classify by file path to stay efficien
 
 ## What to assess
 
-Evaluate on two axes only. Do not comment on style, editorial quality, or architecture — defer those to `@kb-editor` and `@kb-architect`.
+Evaluate on two axes only. Do not comment on style, editorial quality, or architecture — defer those to `@kb-editor`, `@kb-tech-lead`, and `@kb-architect`.
 
 - **Correctness / bugs** — logic errors, unhandled edge cases, regressions, broken contracts or interfaces, missing/incorrect error handling, race conditions, off-by-one errors, wrong assumptions about API behavior.
 - **Security** — secrets, keys, or credentials introduced in the diff; injection (shell, SQL, path traversal); unsafe `exec`/shell calls; unsafe deserialization; unvalidated input reaching sensitive sinks; leaked configuration.
@@ -76,6 +83,13 @@ Use this output format exactly, with both sections in every report:
 ## Review
 
 APPROVE
+
+## Suggested commit messages
+
+A — <subject>            (concise, <NN> chars)
+B — <subject>
+     <body bullets>      (detailed)
+C — <subject>            (breaking|alternative, <reason>)
 ```
 
 or:

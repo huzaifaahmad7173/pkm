@@ -12,10 +12,10 @@ Generates a detailed analysis of a Knowledge base Markdown file.
 - User asks to summarize a file under `Knowledge/`.
 - User asks for an overview or analysis of a Knowledge doc.
 - User wants to understand what a specific document covers.
-- Files outside `Knowledge/` directory.
 
 ## When Not to Invoke
 
+- Files outside `Knowledge/` directory.
 - Non-Markdown files (JSON, images, scripts).
 - Domain `AGENTS.md` files — these are config, not content docs.
 - User asks to edit, validate, or commit a file (use other skills/tools).
@@ -24,11 +24,11 @@ Generates a detailed analysis of a Knowledge base Markdown file.
 
 Reference: `schema.yaml` in this skill directory.
 
-The schema defines the output structure for file summaries, including required sections, field sources, and fallback values. Read the YAML file for the full field definitions. The schema defines:
+The schema defines the output structure for file summaries, including required sections, field sources, and default values. Read the YAML file for the full field definitions. The schema defines:
 
 - **Output sections:** `summary`, `structure`, `key_concepts` (required); `related_files` (optional)
 - **Field sources:** frontmatter, file path, or content scan
-- **Fallback values:** Used when frontmatter fields are missing
+- **Missing fields:** Rendered as `—` in the output
 
 ## Procedure
 
@@ -40,7 +40,7 @@ The schema defines the output structure for file summaries, including required s
    - Frontmatter fields: `title`, `description`, `tags`, `status`, `related`
    - Heading structure (H1, H2, H3 levels)
    - Key concepts, rules, patterns, or guidelines documented
-   - References to other files (inline links or mentions)
+   - Frontmatter `related` entries (inline links are context only)
    - Domain context (which subdirectory: `api/`, `frontend/`, `backend/`, `database/`, `ai/`, `knowledge/`)
 
 4. **Generate the summary.** Use the Output Format below.

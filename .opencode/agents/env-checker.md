@@ -2,27 +2,29 @@
 description: Report-only subagent that verifies the project's runtime environment — installed Python/Node packages and required system tools — by running the env-dependency-checker skill and reporting PASS/FAIL per check. Use before starting a work session, after cloning/setup, or when something breaks mysteriously. Never installs, upgrades, or modifies anything.
 mode: subagent
 permission:
-  read: allow
+  read:
+    "*": allow
+    "*.env": deny
+    "*.env.*": deny
   edit: deny
   glob: allow
   grep: allow
-  list: allow
+  list: deny
   task: deny
   lsp: deny
-  skill: allow
+  skill:
+    "*": deny
+    "env-dependency-checker": allow
   question: deny
   todowrite: deny
   webfetch: deny
   websearch: deny
-  doom_loop: allow
+  doom_loop: deny
   external_directory: deny
   bash:
     "*": deny
-    "python3 -c *": allow
-    "test -f *": allow
-    "echo *": allow
-    "test -f * && echo *": allow
-    "test -f * && echo PASS || echo FAIL": allow
+    "python3 .opencode/skills/env-dependency-checker/scripts/pymal_version.py": allow
+    "test -f .opencode/node_modules/@opencode-ai/plugin/package.json": allow
     "python3 --version": allow
     "git --version": allow
     "node --version": allow
@@ -73,6 +75,8 @@ than guessing.
 
 - **Never modify the environment.** No installs, upgrades, package-manager commands, or
   edits — even if a check fails.
+- **Run only the exact commands listed.** Never use shell operators, pipes, command
+  substitution, or redirection.
 - **Never write or edit files.** Report findings; do not persist anything.
 - **Do not skip checks.** Run the full set every invocation, even if a prior run passed.
 - **Do not fabricate results.** Only report versions and PASS/FAIL you actually observed.

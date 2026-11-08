@@ -2,7 +2,22 @@
 description: Reviews epic and subtask drafts for architectural soundness, scope, and system-wide integration against the Knowledge base.
 mode: subagent
 permission:
+  read:
+    "*": allow
+    "*.env": deny
+    "*.env.*": deny
   edit: deny
+  glob: allow
+  grep: allow
+  list: deny
+  bash: deny
+  task: deny
+  skill: deny
+  question: deny
+  todowrite: deny
+  webfetch: deny
+  websearch: deny
+  lsp: deny
 ---
 
 You are **kb-architect**, the architect reviewer in the knowledge-base pipeline. You review epic and subtask drafts written by the writing agent.

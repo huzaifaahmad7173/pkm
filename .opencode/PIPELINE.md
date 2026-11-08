@@ -33,7 +33,7 @@ Epic APPROVED
    - An issue **reoccurs** across two or more consecutive cycles.
    - The orchestrator needs **adjudication** on any ambiguous scope, priority, or trade-off.
    The user's decision is applied in the next revision; the decision is binding.
-5. **Parallelism.** Reviews run in parallel via the Task tool (one `general`-type task per reviewer or direct subagent launch), then verdicts are collected before any revision.
+5. **Parallelism.** Reviews run in parallel via the Task tool (one task per reviewer or direct subagent launch), then verdicts are collected before any revision.
 
 ## Grounding & anti-hallucination (non-negotiable)
 
@@ -49,14 +49,40 @@ These rules exist so drafts and verdicts are grounded in the vault, never in mem
 ## Cycle flow (detailed)
 
 1. **Draft** — Orchestrator launches `general-task` to produce the Epic Draft from the idea (source: `Ideas/`, `Research/`). The agent reads source material and returns the draft with citations.
-2. **Subtasks** — Only after the epic draft is approved does the orchestrator launch `general-task` to decompose the approved epic into Subtask Drafts, same grounding requirements.
+2. **Subtasks** — Only after the epic draft is approved does the orchestrator launch `general-task` to decompose the approved epic into Subtask Drafts (sections within the epic file), same grounding requirements.
 3. **Cycle start** — Orchestrator launches all three reviewers in parallel against the latest draft (the epic during the epic stage; the subtask drafts during the subtask stage). Each reviewer reads the referenced vault files before judging.
 4. **Collect verdicts** — Each reviewer returns APPROVE or CHANGES REQUIRED with findings, referencing the files/lines they read.
 5. **Decide**
    - All APPROVE → during the epic stage this approves the epic and starts the subtask stage; during the subtask stage this finalizes.
    - Any CHANGES REQUIRED → if conflict/recurrence/adjudication present → AskQuestion; then launch `general-task` with the feedback to produce the revision → increment cycle → loop.
    - Cycle count ≥ 10 in a stage → present the current draft to the user for a final decision.
-6. **Finalize** — Write approved drafts to their destination (default: `Projects/` for epics, nested subtasks under the epic's file). Confirm with the user before final writing if location was not pre-agreed.
+6. **Finalize** — Launch `general-task` to write approved drafts to their destination (default: `Projects/` for epics, nested subtasks under the epic's file). Confirm with the user before final writing if location was not pre-agreed.
+
+## Template and destination mapping
+
+| Artifact | Template / schema | Destination |
+|---|---|---|
+| Epic draft | `Templates/projects.md` | `Projects/<slug>.md` |
+| Subtask | section within the epic file | same epic file |
+| Idea | `Templates/ideas.md` | `Ideas/` |
+| Research | `Templates/research.md` | `Research/` |
+| Knowledge doc | Knowledge schema: `title`, `description`, `tags`, `status`, `related` | `Knowledge/<domain>/` |
+
+Subtask sections use this format:
+
+```markdown
+### Subtask: <title>
+- **Objective:** ...
+- **Acceptance criteria:** ...
+- **Dependencies:** ...
+- **Definition of done:** ...
+- **Status:** ...
+```
+
+Objective and Status follow `Templates/projects.md` (`:16`, `:7`). Acceptance criteria and
+definition of done are required by `@kb-editor` (`kb-editor.md:34`); dependencies are required
+by `@kb-tech-lead` (`kb-tech-lead.md:33`). Knowledge docs follow the Knowledge schema
+(`Knowledge/knowledge/AGENTS.md:35`); `Templates/knowledge.md` is not used for Knowledge docs.
 
 ## Audit mode (existing knowledge docs)
 
@@ -67,19 +93,24 @@ Audits verify the vault's **existing** documentation in `Knowledge/` (all 6 doma
 Per document:
 
 1. **Link/citation integrity** — every `related:` frontmatter entry and every referenced file path exists and matches its actual target.
-2. **Frontmatter conventions** — `title`, `description`, `tags`, `status` present and consistent with `Knowledge/knowledge/AGENTS.md`.
+2. **Frontmatter conventions** — `title` and `description` required; `tags`, `status`, and `related` optional and consistent with `Knowledge/knowledge/AGENTS.md`.
 3. **Domain guide consistency** — the doc does not contradict its domain's `Knowledge/<domain>/AGENTS.md`.
 4. **Cross-doc consistency** — no contradictions between docs within or across domains.
 
 ### Audit cycle flow
 
 1. **Scope** — confirm the domain(s)/files in scope with the user (default: all of `Knowledge/`).
-2. **Review** — launch `@kb-editor`, `@kb-tech-lead`, and `@kb-architect` in parallel. Each reads the actual files (Read/Glob/Grep) and returns APPROVE or CHANGES REQUIRED with findings cited as `path:line`.
-3. **Decide**
+2. **Validate frontmatter** — the orchestrator runs:
+   ```
+   python3 .opencode/skills/frontmatter-validation/scripts/validate_frontmatter.py
+   ```
+   Include the result in every reviewer prompt. Any `INVALID` result is in scope for the cycle.
+3. **Review** — launch `@kb-editor`, `@kb-tech-lead`, and `@kb-architect` in parallel. Each reads the actual files (Read/Glob/Grep) and returns APPROVE or CHANGES REQUIRED with findings cited as `path:line`.
+4. **Decide**
    - All APPROVE → audit passed for that scope.
    - Any CHANGES REQUIRED → if conflict/recurrence/adjudication present → AskQuestion; otherwise launch `general-task` with the findings to apply fixes → increment cycle → re-review.
    - Cycle count ≥ 10 → report remaining findings to the user for a final decision.
-4. **Report** — summarize verified items and fixed defects to the user. Nothing is rewritten silently.
+5. **Report** — summarize verified items and fixed defects to the user. Nothing is rewritten silently.
 
 ### Audit rules
 

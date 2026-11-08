@@ -17,12 +17,10 @@ fields:
   title:
     type: string
     source: frontmatter.title
-    fallback: first_h1_heading
 
   description:
     type: string
     source: frontmatter.description
-    fallback: first_paragraph_after_h1
 
   domain:
     type: string
@@ -48,11 +46,3 @@ fields:
     type: list
     source: frontmatter.related
     default: []
-
-  word_count:
-    type: integer
-    source: content_scan
-
-  line_count:
-    type: integer
-    source: content_scan

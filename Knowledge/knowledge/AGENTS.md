@@ -32,5 +32,5 @@ Rules for authoring and maintaining project documentation. Source of truth: the 
 
 ## General Rules
 
-- Follow the project's frontmatter convention for docs: `title`, `description`, `tags`, `status` (and `related` where relevant).
+- Follow the project's frontmatter convention for docs: `title` and `description` are required; `tags`, `status`, and `related` are optional.
 - Keep documentation accurate, up to date, and consistent across all folders.

@@ -376,21 +376,6 @@ status: Draft
 
 ---
 
-## Auto-Fixable vs Manual
+## Fixes
 
-| Error | Auto-Fixable | Fix Action |
-|-------|-------------|------------|
-| No frontmatter block | Yes | Inserts frontmatter derived from file content |
-| Frontmatter in code block | Yes | Strips ` ``` ` markers |
-| Missing `title` | Yes | Extracts from first `# Heading` |
-| Missing `description` | Yes | Extracts from first paragraph after H1 |
-| Missing `tags` | Yes | Generates from domain folder + filename |
-| Missing `status` | Yes | Defaults to `Draft` |
-| Invalid title (wrong case) | No | Manual edit required |
-| Description missing period | No | Manual edit required |
-| Invalid tags (wrong format) | No | Manual edit required |
-| Invalid status (wrong value) | No | Manual edit required |
-| Invalid related (has paths) | No | Manual edit required |
-| Unexpected fields | No | Manual removal required |
-
-Auto-fix only handles missing fields and structural issues. Invalid values always require manual correction.
+The validator only reports. All corrections are manual or delegated through the review pipeline.

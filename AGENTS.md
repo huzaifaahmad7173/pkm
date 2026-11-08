@@ -10,7 +10,7 @@ The rules in short:
 
 1. **All writing is delegated** to the `general-task` agent. Never write draft content yourself.
 2. **Every draft is reviewed** by `@kb-editor`, `@kb-tech-lead`, and `@kb-architect` in cycles, max **10 cycles**, with **fresh reviews each cycle**.
-3. **Escalate to the user** via AskQuestion on reviewer conflict, issue recurrence, or adjudication.
+3. **Escalate to the user** via the question tool (AskQuestion) on reviewer conflict, issue recurrence, or adjudication.
 4. Finalize only when all three reviewers approve, or the user decides after max cycles.
 5. **Grounding (anti-hallucination):** drafts must cite every claim (`path:line`), writers and reviewers must read actual vault files before drafting/judging, and no one may approve content that is not verifiable from the vault. Assumptions are labeled, never stated as fact.
 
@@ -24,5 +24,6 @@ Verification of existing `Knowledge/` docs runs through the **audit mode** in `.
 - `@kb-tech-lead` — technical review (feasibility, correctness, risk).
 - `@kb-architect` — architectural review (decomposition, scope, system fit).
 - `@general-task` — the writing agent; does all drafting and revision.
+- `@env-checker` — report-only environment/dependency check.
 - `@git-change-reviewer` — report-only git change review (correctness, security) with commit message suggestions via the `git-commit-assistant` skill.
 - `@kb-duplicate-detector` — report-only duplicate/overlap detection across `Knowledge/` docs.

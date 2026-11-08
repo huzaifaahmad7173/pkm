@@ -37,15 +37,15 @@ python3 -m venv .venv
 **FAIL — package not installed or incomplete**
 
 ```bash
-cd .opencode && npm install
+npm --prefix .opencode install
 ```
 
 If the package directory exists but `package.json` is missing, delete it and
 reinstall:
 
 ```bash
-rm -rf node_modules
-npm install
+rm -rf .opencode/node_modules
+npm --prefix .opencode install
 ```
 
 ## System Tools
@@ -68,7 +68,7 @@ npm install
 - macOS (Homebrew): `brew install node`
 - Windows: install from https://nodejs.org
 
-## Environment Variables
+## Environment Variables (generic reference; none required for this project)
 
 **FAIL — variable not set**
 

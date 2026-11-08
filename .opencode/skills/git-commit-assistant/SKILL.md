@@ -28,9 +28,9 @@ By default, review the staged index. When the caller supplies a reviewed diff (w
 
 1. **Verify the repo.** Confirm the current directory is inside a git work tree. If not, report the error and stop.
 
-2. **Check the scope.** Default: run `git diff --staged --stat`. If the caller supplied a reviewed diff, use that diff's stat instead. If there are no changes in scope, report that and stop.
+2. **Check the scope.** Default: run `git diff --staged --stat`. For branch scope, run `python3 .opencode/skills/git-commit-assistant/scripts/review_branch.py <base> --stat`. If the caller supplied a reviewed diff, use that diff's stat instead. If there are no changes in scope, report that and stop.
 
-3. **Read the diff.** Run the scope's diff command (`git diff --staged` by default; `git diff HEAD` or `git diff <base>...HEAD` when specified) and read the full diff, including changed filenames and hunks. For very large diffs, skim each hunk and classify by file path.
+3. **Read the diff.** Run the scope's diff command (`git diff --staged` by default; `git diff HEAD` for the working tree; `python3 .opencode/skills/git-commit-assistant/scripts/review_branch.py <base>` for a branch) and read the full diff, including changed filenames and hunks. For very large diffs, skim each hunk and classify by file path.
 
 4. **Classify the change.** Pick the single best Conventional Commits type: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, or `revert`. Add an optional scope derived from the modified area, e.g. `feat(database):`.
 
