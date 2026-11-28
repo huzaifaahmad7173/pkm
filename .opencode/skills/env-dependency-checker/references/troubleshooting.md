@@ -48,6 +48,21 @@ rm -rf .opencode/node_modules
 npm --prefix .opencode install
 ```
 
+**FAIL — version mismatch (`X.Y.Z` installed, `A.B.C` declared)**
+
+Reinstall from the pinned manifest/lockfile so the installed version matches:
+
+```bash
+npm --prefix .opencode install
+```
+
+If the installed version is the intended one, update `.opencode/package.json` to
+`X.Y.Z` and regenerate the lockfile:
+
+```bash
+npm --prefix .opencode install --package-lock-only
+```
+
 ## System Tools
 
 **FAIL — python3 missing**

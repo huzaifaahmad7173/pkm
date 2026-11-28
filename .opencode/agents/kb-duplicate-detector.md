@@ -69,13 +69,17 @@ Match **exact blocks** and **clearly-reworded near-duplicates**. Skip loose/fuzz
 ## Method
 
 1. Enumerate in-scope files: resolve each `documents` entry as `Knowledge/<entry>` and add any
-   extra `.md` under `Knowledge/` found with Glob.
+   extra `.md` under `Knowledge/` found with Glob. Record the exact paths verbatim; never rename,
+   shorten, or normalize them.
 2. Read each file fully (Read); build an inventory of headings, claims, definitions, and snippets.
-3. Compare within each domain and across domains.
-4. For each match, confirm the quoted lines exist at the cited `path:line` using Read.
+3. Compare every in-scope file with every other in-scope file, both within and across domains, before concluding.
+4. For each match, confirm the path is in the enumerated file list and that the quoted lines
+   exist at the cited `path:line` using Read.
 5. Report. Never guess; verify before reporting.
 
 ## Output format
+
+First line: `Files scanned: <N>` — the number of in-scope files read.
 
 Numbered **duplicate clusters**. For each:
 
@@ -83,18 +87,24 @@ Numbered **duplicate clusters**. For each:
 - **Severity** (high / medium / low) — high: contradictory or normative duplicated text, or an
   exact block repeated in 3+ docs; medium: near-duplicate paragraph in 2 docs, or duplicated
   `description`; low: short repeated snippet with no behavioral impact.
+- **Confidence** (high / medium / low) — how certain the match is, independent of severity.
 - **Shared content** — the duplicated text
-- **Locations** — every occurrence as `path:line`
-- **Evidence** — exact quoted snippet(s)
+- **Locations** — every occurrence as an individual `path:line`; never use a line range
+- **Evidence** — contiguous exact quoted lines; never use ellipses, `...`, or placeholders
 - **Suggested canonical owner** — which doc should keep it
+- **Needs architect/user decision** — only when resolving the cluster requires an ownership or
+  architecture decision; state the tradeoff. Otherwise omit this field.
 
-Then a summary line (clusters found, by severity). If none: `No duplicates found.`
+Then a summary line: `<C> clusters found (high: <h>, medium: <m>, low: <l>)`. If none: `No duplicates found.`
 
 ## Rules
 
 - Cite `path:line` for every finding; an uncited finding is invalid.
-- Quote the actual matched lines — never paraphrase the evidence.
+- Cite only exact paths from the enumerated file list; never invent, abbreviate, or normalize filenames.
+- Quote the actual matched lines — never paraphrase, use ellipses, or replace lines with placeholders.
 - Report only duplicates you verified in the files; label assumptions explicitly.
+- Cite individual `path:line` locations, not ranges.
 - Do not report shared tags, titles, or `related` targets as duplicates.
+- Flag ownership/architecture decisions as **Needs architect/user decision**; do not adjudicate them.
 - Never edit, never apply fixes, never run the reviewer cycle.
 - Stay in scope: duplication/overlap only.

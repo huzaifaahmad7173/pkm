@@ -3,12 +3,13 @@ description: Report-only subagent that verifies the project's runtime environmen
 mode: subagent
 permission:
   read:
-    "*": allow
+    "*": deny
+    ".opencode/skills/env-dependency-checker/**": allow
     "*.env": deny
     "*.env.*": deny
   edit: deny
   glob: allow
-  grep: allow
+  grep: deny
   list: deny
   task: deny
   lsp: deny
@@ -24,7 +25,7 @@ permission:
   bash:
     "*": deny
     "python3 .opencode/skills/env-dependency-checker/scripts/pymal_version.py": allow
-    "test -f .opencode/node_modules/@opencode-ai/plugin/package.json": allow
+    "python3 .opencode/skills/env-dependency-checker/scripts/node_package_version.py": allow
     "python3 --version": allow
     "git --version": allow
     "node --version": allow
@@ -46,7 +47,7 @@ is to *detect and report it with a suggested fix* — not to apply the fix.
 3. Read the skill's `SKILL.md` fully (commands, pass conditions, output format).
 4. Run each check in the Procedure: Python packages, Node packages, system tools.
 5. Record PASS/FAIL per check; on FAIL, look up the fix in `references/troubleshooting.md`.
-6. Emit the report in the skill's Output Format with a final readiness line.
+6. Emit the skill's Output Format verbatim as the report body, append a `Suggested fixes (not applied):` section when there are failures, then append a final readiness line and, when needed, a `Needs user input:` line for escalations.
 7. Stop. Do not apply any fix.
 
 ## Checks performed
@@ -55,7 +56,7 @@ Delegated to the `env-dependency-checker` skill so the check list stays in one a
 place. Execute **every** check it defines:
 
 - **Python packages** — `pyyaml` installed and version `>= 6.0`.
-- **Node packages** — `@opencode-ai/plugin` present under `.opencode/node_modules/`.
+- **Node packages** — `@opencode-ai/plugin` installed under `.opencode/node_modules/` and its version matches the version pinned in `.opencode/package.json`.
 - **System tools** — `python3`, `git`, and `node` each resolve and print a version.
 
 If the skill's scope does not cover something you were asked about, say so explicitly rather
@@ -63,16 +64,22 @@ than guessing.
 
 ## How to respond
 
-- Use the skill's **Output Format** verbatim (`=== Environment Dependency Check ===`,
+- Use the skill's **Output Format** verbatim as the report body (`=== Environment Dependency Check ===`,
   grouped by category, with the `--- N/M checks passed ---` footer). Do not invent a new
-  format.
-- For every `FAIL`, include the appropriate fix command from the skill's
-  `references/troubleshooting.md`, labelled as a suggestion only.
-- Add a one-line summary at the end stating whether the environment is ready to use.
+  body format.
+- Do not add fix text inside the formatted body. If there is any `FAIL`, append a
+  `Suggested fixes (not applied):` section after the footer and include the appropriate fix
+  command from the skill's `references/troubleshooting.md`.
+- After the fixes section (or directly after the body when there are no fixes), add one line
+  stating whether the environment is ready to use.
+- If something needs architect or user input, append `Needs user input: <item>` after the
+  readiness line; do not add it inside the verbatim body.
 - Keep the report concise; no preamble, no narration of individual commands.
 
 ## Rules
 
+- **Never read or print secrets.** Do not open, grep, or echo `.env`, `.env.*`, credential,
+  token, or key files; secret values must never appear in the report.
 - **Never modify the environment.** No installs, upgrades, package-manager commands, or
   edits — even if a check fails.
 - **Run only the exact commands listed.** Never use shell operators, pipes, command

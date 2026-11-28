@@ -34,14 +34,15 @@ python3 .opencode/skills/env-dependency-checker/scripts/pymal_version.py
 
 ### Node Packages
 
-`@opencode-ai/plugin` must be installed:
+`@opencode-ai/plugin` must be installed and match the version pinned in
+`.opencode/package.json`:
 
 ```
-test -f .opencode/node_modules/@opencode-ai/plugin/package.json
+python3 .opencode/skills/env-dependency-checker/scripts/node_package_version.py
 ```
 
-- PASS if the command exits `0`.
-- FAIL if the command exits non-zero (file missing).
+- PASS if the installed version equals the version declared in `.opencode/package.json`.
+- FAIL if the command errors (not installed) or the installed version differs from the declared version.
 
 ### System Tools
 
@@ -60,7 +61,7 @@ None required for this project. The env-var troubleshooting note is generic refe
 
 ### Reporting
 
-On any FAIL, suggest the appropriate fix command. See [`references/troubleshooting.md`](references/troubleshooting.md) for fixes per failure type.
+On any FAIL, suggest the appropriate fix command. See [`references/troubleshooting.md`](references/troubleshooting.md) for fixes per failure type. Keep the Output Format block verbatim; append fixes after the `--- N/M checks passed ---` footer under `Suggested fixes (not applied):`. Never insert fix text into the formatted sections. List any package whose check failed because it is not installed under `Missing Dependencies`; write `(none)` if none. A version mismatch is not a missing dependency — report it as FAIL in its own category.
 
 ## Output Format
 
@@ -71,7 +72,10 @@ Python Packages
   PASS  pyyaml <version>
 
 Node Packages
-  PASS  @opencode-ai/plugin
+  PASS  @opencode-ai/plugin <installed> (matches .opencode/package.json)
+
+Missing Dependencies
+  (none)
 
 System Tools
   PASS  python3 — Python <version>
