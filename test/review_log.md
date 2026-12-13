@@ -187,7 +187,3 @@ Supporting documentation updates:
 | Whitespace | `git diff --check` | PASS |
 | Fresh agent runs | `@env-checker`, `@git-change-reviewer`, `@kb-duplicate-detector` | All returned reports; saved under `test/diagnostic-tests/` |
 | Citation spot-checks | sampled `path:line` references from all three reports | PASS |
-
-### Open item
-
-- `@opencode-ai/plugin` remains at `1.18.34` against a `1.18.23` pin; `@env-checker` reports FAIL and the manifests were not changed by decision.
